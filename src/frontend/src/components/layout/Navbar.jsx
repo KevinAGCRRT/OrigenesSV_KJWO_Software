@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from 'reactstrap'
 import { useAuth } from '../../context/AuthContext.jsx'
+import StockBadge from '../StockBadge.jsx'
 
 const nombresRol = {
   gerente: 'Gerente',
@@ -30,7 +31,7 @@ function Navbar({ onMenu }) {
       </div>
 
       <div className="topbar-derecha">
-        {/* P6: aquí va <StockBadge /> con el número de alertas de stock mínimo */}
+        {['gerente', 'barista'].includes(usuario.rol) && <StockBadge />}
         <div className="topbar-usuario">
           <span className="usuario-nombre">{usuario.nombre}</span>
           <span className="usuario-rol">{nombresRol[usuario.rol]}</span>
