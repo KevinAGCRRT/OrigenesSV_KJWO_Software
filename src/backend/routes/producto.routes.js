@@ -3,7 +3,9 @@ const { Router } = require("express");
 
 const {
     obtenerMenuConRecetas,
-    crearProductoConReceta
+    crearProductoConReceta,
+    actualizarProducto,
+    cambiarEstadoProducto
 } = require("../controllers/productos.controller");
 
 const { verificarToken } = require("../middlewares/auth.middleware");
@@ -18,5 +20,9 @@ router.get("/", autorizarRoles("gerente", "cajero"), obtenerMenuConRecetas);
 
 // Creación de productos
 router.post("/", autorizarRoles("gerente"), crearProductoConReceta);
+
+router.put("/:id", actualizarProducto);
+
+router.patch("/:id/estado", cambiarEstadoProducto);
 
 module.exports = router;
