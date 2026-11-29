@@ -17,6 +17,10 @@ import CompraForm from './pages/compras/CompraForm.jsx'
 import CuentasPorPagar from './pages/compras/CuentasPorPagar.jsx'
 import EnConstruccion from './pages/EnConstruccion.jsx'
 import Caja from './pages/caja/Caja.jsx'
+import Dashboard from './pages/dashboard/Dashboard.jsx'
+import Empleados from './pages/rrhh/Empleados.jsx'
+import Planilla from './pages/rrhh/Planilla.jsx'
+import BoletaPago from './pages/rrhh/BoletaPago.jsx'
 import NoAutorizado from './pages/NoAutorizado.jsx'
 import NoEncontrado from './pages/NoEncontrado.jsx'
 
@@ -25,7 +29,7 @@ function Inicio() {
   const { usuario } = useAuth()
 
   if (usuario.rol === 'gerente') {
-    return <EnConstruccion titulo="Dashboard gerencial" responsable="P7" />
+    return <Dashboard />
   }
   if (usuario.rol === 'barista') {
     return <Navigate to="/inventario" replace />
@@ -70,9 +74,9 @@ function App() {
             <Route path="caja" element={<Caja />} />
           </Route>
           <Route element={<ProtectedRoute roles={['gerente']} />}>
-            <Route path="empleados" element={<EnConstruccion titulo="Empleados" responsable="P7" />} />
-            <Route path="planilla" element={<EnConstruccion titulo="Planilla quincenal" responsable="P7" />} />
-            <Route path="planilla/:planillaId/boleta/:empleadoId" element={<EnConstruccion titulo="Boleta de pago" responsable="P7" />} />
+            <Route path="empleados" element={<Empleados />} />
+            <Route path="planilla" element={<Planilla />} />
+            <Route path="planilla/:planillaId/boleta/:empleadoId" element={<BoletaPago />} />
           </Route>
 
           <Route path="*" element={<NoEncontrado />} />
