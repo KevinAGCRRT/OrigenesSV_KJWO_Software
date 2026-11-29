@@ -143,10 +143,20 @@ const tipoCompra = clasificaciones.length === 1
 
         // Validar que todos los insumos existan.
         const ids = [...new Set(detalles.map(x => Number(x.id_insumo)))];
+
         const insumosValidados = await new sql.Request(transaction)
-            .query(`SELECT id_insumo FROM dbo.insumos WHERE activo=1`);
-        const existentes = new Set(insumosValidados.recordset.map(x => Number(x.id_insumo)));
-        if (ids.some(id => !existentes.has(id))) throw Object.assign(new Error("Uno o más insumos no existen o están inactivos."), {status:400});
+            .query(`SELECT id_insumo FROM dbo.insumos`);
+
+        const existentes = new Set(
+            insumosValidados.recordset.map(x => Number(x.id_insumo))
+        );
+
+        if (ids.some(id => !existentes.has(id))) {
+            throw Object.assign(
+                new Error("Uno o más insumos no existen."),
+                { status: 400 }
+            );
+        }
 
         // Registrar encabezado de factura
         const compraResult = await new sql.Request(transaction)
