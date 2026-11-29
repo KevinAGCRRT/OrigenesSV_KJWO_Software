@@ -16,6 +16,7 @@ import Compras from './pages/compras/Compras.jsx'
 import CompraForm from './pages/compras/CompraForm.jsx'
 import CuentasPorPagar from './pages/compras/CuentasPorPagar.jsx'
 import EnConstruccion from './pages/EnConstruccion.jsx'
+import Caja from './pages/caja/Caja.jsx'
 import NoAutorizado from './pages/NoAutorizado.jsx'
 import NoEncontrado from './pages/NoEncontrado.jsx'
 
@@ -66,7 +67,7 @@ function App() {
 
           {/* Caja y RRHH - P7 */}
           <Route element={<ProtectedRoute roles={['cajero', 'gerente']} />}>
-            <Route path="caja" element={<EnConstruccion titulo="Caja por turno" responsable="P7" />} />
+            <Route path="caja" element={<Caja />} />
           </Route>
           <Route element={<ProtectedRoute roles={['gerente']} />}>
             <Route path="empleados" element={<EnConstruccion titulo="Empleados" responsable="P7" />} />
