@@ -94,7 +94,7 @@ const obtenerInventarioGeneral = async (req, res) => {
 };
 
 // GET /api/inventario/:idSucursal/kardex
-export const obtenerKardexPorSucursal = async (req, res) => {
+const obtenerKardexPorSucursal = async (req, res) => {
     try {
         const { idSucursal } = req.params;
         const pool = await getConnection();
