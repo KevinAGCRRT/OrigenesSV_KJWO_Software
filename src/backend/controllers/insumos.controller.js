@@ -119,7 +119,7 @@ const crearInsumo = async (req, res) => {
 };
 
 // PUT /api/insumos/:id
-export const actualizarInsumo = async (req, res) => {
+const actualizarInsumo = async (req, res) => {
     const { id } = req.params;
     const { nombre, unidad_medida, es_reventa, stock_minimo, precio_unitario } = req.body;
 
