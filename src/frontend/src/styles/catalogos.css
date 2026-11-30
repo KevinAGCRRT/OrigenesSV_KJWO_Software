@@ -1,0 +1,365 @@
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.kpi-etiqueta {
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+  margin: 0;
+}
+
+.kpi-valor {
+  font-family: var(--fuente-recibo);
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0.15rem 0 0;
+}
+
+.kpi-alerta .kpi-valor {
+  color: var(--cereza);
+}
+
+.kpi-ok .kpi-valor {
+  color: var(--ok);
+}
+
+.subnav {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.subnav a {
+  padding: 0.5rem 0.9rem;
+  text-decoration: none;
+  color: var(--tinta-suave);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.subnav a.activo {
+  color: var(--anil);
+  border-bottom-color: var(--anil);
+}
+
+.stock {
+  min-width: 150px;
+}
+
+.stock-cifras {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  gap: 0.5rem;
+}
+
+.stock-cifras strong {
+  font-family: var(--fuente-recibo);
+}
+
+.stock-barra {
+  height: 6px;
+  border-radius: 3px;
+  background: #e8ecea;
+  overflow: hidden;
+  margin-top: 0.3rem;
+}
+
+.stock-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ok);
+  transition: width 0.4s ease;
+}
+
+.stock-bajo .stock-barra span {
+  background: #c98a16;
+}
+
+.stock-agotado .stock-barra span {
+  background: var(--cereza);
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--linea);
+  color: var(--tinta-suave);
+  background: var(--papel);
+}
+
+.stock-badge-alerta {
+  color: var(--cereza);
+  border-color: #efc4ca;
+  background: #fdf1f3;
+}
+
+.stock-badge-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stock-badge-alerta .stock-badge-punto {
+  animation: latido 1.8s ease-in-out infinite;
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.menu-tarjeta {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.menu-tarjeta h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.menu-precio {
+  font-family: var(--fuente-recibo);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.menu-precio small {
+  font-weight: 400;
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+  margin-left: 0.35rem;
+}
+
+.menu-meta {
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+  margin-top: auto;
+}
+
+.meta-minimo {
+  font-size: 0.85rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.meta-cumplida {
+  background: #e7f3ec;
+  color: var(--ok);
+}
+
+.meta-pendiente {
+  background: #fdf1f3;
+  color: var(--cereza);
+}
+
+.panel {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.panel-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+}
+
+.lineas-tabla {
+  width: 100%;
+}
+
+.lineas-tabla th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+  padding: 0 0.4rem 0.4rem;
+}
+
+.lineas-tabla td {
+  padding: 0.3rem 0.4rem;
+  vertical-align: middle;
+}
+
+.linea-importe {
+  font-family: var(--fuente-recibo);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.btn-quitar-linea {
+  border: 0;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.btn-quitar-linea:hover {
+  color: var(--cereza);
+  background: #fdf1f3;
+}
+
+.totales-compra {
+  margin: 0 0 0 auto;
+  max-width: 280px;
+}
+
+.totales-compra div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2rem 0;
+}
+
+.totales-compra dd {
+  margin: 0;
+  font-family: var(--fuente-recibo);
+}
+
+.totales-compra .total {
+  border-top: 1px solid var(--linea);
+  margin-top: 0.3rem;
+  padding-top: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.formulario-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.recetas {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.recetas-lista {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.recetas-lista button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--linea);
+  background: transparent;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.recetas-lista button:hover {
+  background: #f6f8f7;
+}
+
+.recetas-lista button.activo {
+  background: var(--anil-suave);
+  color: var(--anil-oscuro);
+  font-weight: 600;
+}
+
+.margen-positivo {
+  color: var(--ok);
+}
+
+.margen-bajo {
+  color: var(--cereza);
+}
+
+.aviso-pendiente {
+  border-left: 3px solid var(--grano);
+  background: #f8f2ee;
+  padding: 0.75rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9rem;
+}
+
+.aviso-pendiente code {
+  color: var(--grano);
+}
+
+.kardex-entrada {
+  color: var(--ok);
+  font-family: var(--fuente-recibo);
+}
+
+.kardex-salida {
+  color: var(--cereza);
+  font-family: var(--fuente-recibo);
+}
+
+.cifra {
+  font-family: var(--fuente-recibo);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .recetas {
+    grid-template-columns: 1fr;
+  }
+
+  .recetas-lista {
+    max-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-barra span,
+  .stock-badge-alerta .stock-badge-punto {
+    transition: none;
+    animation: none;
+  }
+}

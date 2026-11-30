@@ -6,6 +6,15 @@ import Login from './pages/auth/Login.jsx'
 import POS from './pages/ventas/POS.jsx'
 import Facturas from './pages/ventas/Facturas.jsx'
 import FacturaDetalle from './pages/ventas/FacturaDetalle.jsx'
+import Menu from './pages/productos/Menu.jsx'
+import ProductoForm from './pages/productos/ProductoForm.jsx'
+import Recetas from './pages/productos/Recetas.jsx'
+import Insumos from './pages/inventario/Insumos.jsx'
+import AlertasStock from './pages/inventario/AlertasStock.jsx'
+import Proveedores from './pages/compras/Proveedores.jsx'
+import Compras from './pages/compras/Compras.jsx'
+import CompraForm from './pages/compras/CompraForm.jsx'
+import CuentasPorPagar from './pages/compras/CuentasPorPagar.jsx'
 import EnConstruccion from './pages/EnConstruccion.jsx'
 import NoAutorizado from './pages/NoAutorizado.jsx'
 import NoEncontrado from './pages/NoEncontrado.jsx'
@@ -42,14 +51,17 @@ function App() {
 
           {/* Productos, inventario y compras - P6 */}
           <Route element={<ProtectedRoute roles={['gerente']} />}>
-            <Route path="menu" element={<EnConstruccion titulo="Menú de productos" responsable="P6" />} />
-            <Route path="recetas" element={<EnConstruccion titulo="Recetas" responsable="P6" />} />
-            <Route path="proveedores" element={<EnConstruccion titulo="Proveedores" responsable="P6" />} />
-            <Route path="compras" element={<EnConstruccion titulo="Compras y cuentas por pagar" responsable="P6" />} />
+            <Route path="menu" element={<Menu />} />
+            <Route path="menu/nuevo" element={<ProductoForm />} />
+            <Route path="recetas" element={<Recetas />} />
+            <Route path="proveedores" element={<Proveedores />} />
+            <Route path="compras" element={<Compras />} />
+            <Route path="compras/nueva" element={<CompraForm />} />
+            <Route path="compras/cuentas-por-pagar" element={<CuentasPorPagar />} />
           </Route>
           <Route element={<ProtectedRoute roles={['gerente', 'barista']} />}>
-            <Route path="inventario" element={<EnConstruccion titulo="Insumos y kardex" responsable="P6" />} />
-            <Route path="alertas" element={<EnConstruccion titulo="Alertas de stock" responsable="P6" />} />
+            <Route path="inventario" element={<Insumos />} />
+            <Route path="alertas" element={<AlertasStock />} />
           </Route>
 
           {/* Caja y RRHH - P7 */}
