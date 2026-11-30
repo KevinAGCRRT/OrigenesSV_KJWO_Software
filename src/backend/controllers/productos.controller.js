@@ -148,7 +148,7 @@ export const actualizarProducto = async (req, res) => {
 };
 
 // PATCH /api/productos/:id/estado
-export const cambiarEstadoProducto = async (req, res) => {
+const cambiarEstadoProducto = async (req, res) => {
     const { id } = req.params;
     const { activo } = req.body;
 
