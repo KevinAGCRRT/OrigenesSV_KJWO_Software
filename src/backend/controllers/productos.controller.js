@@ -84,7 +84,7 @@ const crearProductoConReceta = async (req, res) => {
     }
 };
 // PUT /api/productos/:id
-export const actualizarProducto = async (req, res) => {
+const actualizarProducto = async (req, res) => {
     const { id } = req.params;
     const { nombre, precio_venta, es_elaborado, id_insumo_reventa, ingredientes } = req.body;
 
