@@ -14,6 +14,7 @@ const ventasRoutes = require("./routes/ventas.routes");
 const cajaRoutes = require("./routes/cajas.routes");
 const empleadosRoutes = require("./routes/empleados.routes");
 const nominaRoutes = require("./routes/nomina.routes");
+const sucursalesRoutes = require("./routes/sucursales.routes");
 
 const app = express();
 
@@ -108,6 +109,7 @@ app.use("/api/ventas", ventasRoutes);
 app.use("/api/cajas", cajaRoutes);
 app.use("/api/empleados", empleadosRoutes);
 app.use("/api/nomina", nominaRoutes);
+app.use("/api/sucursales", sucursalesRoutes);
 
 // Ruta no encontrada
 app.use((req, res) => {

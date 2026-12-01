@@ -17,6 +17,6 @@ router.use(autorizarRoles("gerente"));
 
 router.get("/", obtenerInsumos);
 router.post("/", crearInsumo);
-outer.put("/:id", autorizarRoles("gerente"), actualizarInsumo);
+router.put("/:id", autorizarRoles("gerente"), actualizarInsumo);
 
 module.exports = router;
