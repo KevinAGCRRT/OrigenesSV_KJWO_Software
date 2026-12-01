@@ -118,7 +118,48 @@ const crearInsumo = async (req, res) => {
     }
 };
 
+// PUT /api/insumos/:id
+const actualizarInsumo = async (req, res) => {
+    const { id } = req.params;
+    const { nombre, unidad_medida, es_reventa, stock_minimo, precio_unitario } = req.body;
+
+    if (!nombre || !unidad_medida || precio_unitario === undefined || precio_unitario <= 0) {
+        return res.status(400).json({
+            mensaje: "Nombre, unidad de medida y un precio unitario mayor a 0 son obligatorios"
+        });
+    }
+
+    try {
+        const pool = await getConnection();
+        const result = await pool.request()
+            .input("id", mssql.Int, id)
+            .input("nombre", mssql.VarChar(60), nombre)
+            .input("unidad_medida", mssql.VarChar(15), unidad_medida)
+            .input("es_reventa", mssql.Bit, es_reventa ? 1 : 0)
+            .input("stock_minimo", mssql.Decimal(10, 2), stock_minimo || 0)
+            .input("precio_unitario", mssql.Decimal(10, 2), precio_unitario)
+            .query(`
+                UPDATE insumos
+                SET nombre = @nombre,
+                    unidad_medida = @unidad_medida,
+                    es_reventa = @es_reventa,
+                    stock_minimo = @stock_minimo,
+                    precio_unitario = @precio_unitario
+                WHERE id_insumo = @id
+            `);
+
+        if (result.rowsAffected[0] === 0) {
+            return res.status(404).json({ mensaje: "Insumo no encontrado" });
+        }
+
+        res.status(200).json({ mensaje: "Insumo actualizado exitosamente" });
+    } catch (error) {
+        res.status(500).json({ mensaje: "Error al actualizar el insumo", error: error.message });
+    }
+};
+
 module.exports = {
     obtenerInsumos,
-    crearInsumo
+    crearInsumo,
+    actualizarInsumo
 };

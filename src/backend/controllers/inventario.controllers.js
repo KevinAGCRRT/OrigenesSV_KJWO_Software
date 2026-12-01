@@ -93,9 +93,35 @@ const obtenerInventarioGeneral = async (req, res) => {
     }
 };
 
+// GET /api/inventario/:idSucursal/kardex
+const obtenerKardexPorSucursal = async (req, res) => {
+    try {
+        const { idSucursal } = req.params;
+        const pool = await getConnection();
+
+        const result = await pool.request()
+            .input("idSucursal", mssql.Int, idSucursal)
+            .query(`
+                SELECT 
+                    m.*,
+                    i.nombre AS insumo,
+                    i.unidad_medida
+                FROM movimientos_inventario m
+                INNER JOIN insumos i ON m.id_insumo = i.id_insumo
+                WHERE m.id_sucursal = @idSucursal
+                ORDER BY m.id_movimiento DESC
+            `);
+
+        res.status(200).json(result.recordset);
+    } catch (error) {
+        res.status(500).json({ mensaje: "Error al obtener el kardex", error: error.message });
+    }
+};
+
 module.exports = {
     obtenerInventarioGeneral,
     obtenerInventarioPorSucursal,
-    obtenerAlertasStock
+    obtenerAlertasStock,
+    obtenerKardexPorSucursal
 };
     
