@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge, Button, Col, Input, Label, Row } from 'reactstrap'
+import { Badge, Button, Col, Input, Label, Row, Table } from 'reactstrap'
 import { getCompras, CONDICIONES, CLASIFICACIONES } from '../../api/compras.api.js'
 import { dinero, fecha } from '../../utils/formato.js'
 import Tabla from '../../components/common/Tabla.jsx'
 import NumeroAnimado from '../../components/common/NumeroAnimado.jsx'
 import { EsqueletoTabla } from '../../components/common/Esqueleto.jsx'
 import ErrorBox from '../../components/common/ErrorBox.jsx'
+import Modal from '../../components/common/Modal.jsx'
 import SubnavCompras from './SubnavCompras.jsx'
 import '../../styles/catalogos.css'
 
@@ -14,12 +15,22 @@ const filtrosIniciales = { texto: '', condicion: '', tipo: '', desde: '', hasta:
 
 const dia = (valor) => String(valor).slice(0, 10)
 
+const cantidad = (n) => Number(n).toLocaleString('es-SV', { maximumFractionDigits: 2 })
+
+// "Harina, Aceite +2": primeros artículos de la factura para la tabla
+function resumenArticulos(detalles) {
+  if (detalles.length === 0) return '—'
+  const nombres = detalles.slice(0, 2).map((d) => d.insumo).join(', ')
+  return detalles.length > 2 ? `${nombres} +${detalles.length - 2}` : nombres
+}
+
 function Compras() {
   const navigate = useNavigate()
   const [compras, setCompras] = useState([])
   const [filtros, setFiltros] = useState(filtrosIniciales)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
+  const [detalle, setDetalle] = useState(null)
 
   const cargar = async () => {
     setCargando(true)
@@ -58,6 +69,10 @@ function Compras() {
     { titulo: 'Factura', render: (c) => <span className="correlativo">{c.factura}</span> },
     { titulo: 'Fecha', render: (c) => fecha(dia(c.fecha) + 'T12:00:00') },
     { titulo: 'Proveedor', campo: 'proveedor' },
+    {
+      titulo: 'Artículos',
+      render: (c) => <span className="text-secondary" title={c.detalles.map((d) => d.insumo).join(', ')}>{resumenArticulos(c.detalles)}</span>
+    },
     { titulo: 'Clasificación', render: (c) => CLASIFICACIONES[c.tipo] || c.tipo },
     {
       titulo: 'Condición',
@@ -145,10 +160,66 @@ function Compras() {
 
       <ErrorBox error={error} onReintentar={cargar} />
       {cargando ? (
-        <EsqueletoTabla columnas={7} />
+        <EsqueletoTabla columnas={8} />
       ) : (
-        !error && <Tabla columnas={columnas} datos={visibles} vacio="No hay compras registradas con estos filtros." />
+        !error && (
+          <Tabla
+            columnas={columnas}
+            datos={visibles}
+            vacio="No hay compras registradas con estos filtros."
+            onFila={setDetalle}
+          />
+        )
       )}
+
+      <Modal
+        abierto={Boolean(detalle)}
+        titulo={`Factura ${detalle?.factura ?? ''} · ${detalle?.proveedor ?? ''}`}
+        onCerrar={() => setDetalle(null)}
+        textoConfirmar={null}
+      >
+        {detalle && (
+          <>
+            <Table size="sm" responsive className="mb-3">
+              <thead>
+                <tr>
+                  <th>Insumo</th>
+                  <th className="text-end">Cantidad</th>
+                  <th className="text-end">Precio</th>
+                  <th className="text-end">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detalle.detalles.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="text-secondary">Esta factura no tiene artículos registrados.</td>
+                  </tr>
+                ) : (
+                  detalle.detalles.map((d) => (
+                    <tr key={d.id}>
+                      <td>
+                        {d.insumo}
+                        {d.clasificacion === 'GASTO' && <Badge color="secondary" pill className="ms-2">Gasto</Badge>}
+                      </td>
+                      <td className="text-end cifra">{cantidad(d.cantidad)} {d.unidad}</td>
+                      <td className="text-end cifra">{dinero(d.precio)}</td>
+                      <td className="text-end cifra">{dinero(d.subtotal)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </Table>
+            <dl className="row mb-0 text-end">
+              <dt className="col-8 fw-normal text-secondary">Subtotal</dt>
+              <dd className="col-4 cifra mb-1">{dinero(detalle.subtotal)}</dd>
+              <dt className="col-8 fw-normal text-secondary">IVA</dt>
+              <dd className="col-4 cifra mb-1">{dinero(detalle.iva)}</dd>
+              <dt className="col-8">Total</dt>
+              <dd className="col-4 cifra mb-0"><strong>{dinero(detalle.total)}</strong></dd>
+            </dl>
+          </>
+        )}
+      </Modal>
     </div>
   )
 }

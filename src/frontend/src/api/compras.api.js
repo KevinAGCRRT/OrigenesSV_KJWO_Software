@@ -72,7 +72,17 @@ function normalizarCompra(c) {
     iva: Number(c.iva),
     total: Number(c.total),
     estado: c.estado,
-    proveedor: c.proveedor
+    proveedor: c.proveedor,
+    detalles: (c.detalles || []).map((d) => ({
+      id: d.id_detalle_compra,
+      idInsumo: d.id_insumo,
+      insumo: d.insumo,
+      unidad: d.unidad_medida,
+      cantidad: Number(d.cantidad),
+      precio: Number(d.precio_unitario),
+      subtotal: Number(d.subtotal),
+      clasificacion: d.clasificacion
+    }))
   }
 }
 

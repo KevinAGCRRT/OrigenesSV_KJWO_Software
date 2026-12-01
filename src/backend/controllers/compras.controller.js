@@ -298,9 +298,38 @@ const obtenerCompras = async (req, res, next) => {
                 ON c.id_sucursal = s.id_sucursal
             WHERE c.id_sucursal = @id_sucursal
             ORDER BY c.id_compra DESC;
+
+            -- Artículos comprados en cada factura de la sucursal
+            SELECT
+                d.id_compra,
+                d.id_detalle_compra,
+                d.id_insumo,
+                i.nombre AS insumo,
+                i.unidad_medida,
+                d.cantidad,
+                d.precio_unitario,
+                d.subtotal,
+                d.clasificacion
+            FROM dbo.detalle_compras d
+            INNER JOIN dbo.compras c
+                ON c.id_compra = d.id_compra
+            INNER JOIN dbo.insumos i
+                ON i.id_insumo = d.id_insumo
+            WHERE c.id_sucursal = @id_sucursal
+            ORDER BY d.id_compra, d.id_detalle_compra;
         `);
 
-        return res.status(200).json(resultado.recordset);
+        const [compras, detalles] = resultado.recordsets;
+
+        const porCompra = new Map(
+            compras.map((compra) => [compra.id_compra, { ...compra, detalles: [] }])
+        );
+
+        for (const { id_compra, ...detalle } of detalles) {
+            porCompra.get(id_compra)?.detalles.push(detalle);
+        }
+
+        return res.status(200).json([...porCompra.values()]);
 
     } catch (error) {
         next(error);
