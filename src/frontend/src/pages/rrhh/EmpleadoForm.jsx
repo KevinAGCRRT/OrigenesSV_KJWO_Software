@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Input, Label, Row, Col, FormFeedback, FormText } from 'reactstrap'
-import { crearEmpleado, actualizarEmpleado } from '../../api/rrhh.api.js'
+import { crearEmpleado, actualizarEmpleado, getCargos } from '../../api/rrhh.api.js'
 import { dinero, hoyISO } from '../../utils/formato.js'
 import Modal from '../../components/common/Modal.jsx'
 import ErrorBox from '../../components/common/ErrorBox.jsx'
 import { SALARIO_MINIMO } from './periodo.js'
 
-const vacio = { nombre: '', apellido: '', correo: '', telefono: '', salario_base: '', fecha_contratacion: hoyISO() }
+const vacio = { nombre: '', apellido: '', correo: '', telefono: '', salario_base: '', fecha_contratacion: hoyISO(), id_cargo: '' }
 
 function validar(form) {
   const errores = {}
@@ -21,6 +21,7 @@ function validar(form) {
     errores.salario_base = 'Escribe el salario mensual, con máximo dos decimales.'
   }
   if (!form.fecha_contratacion) errores.fecha_contratacion = 'Indica la fecha de contratación.'
+  if (!form.id_cargo) errores.id_cargo = 'Elige el tipo de empleado.'
   return errores
 }
 
@@ -29,6 +30,15 @@ function EmpleadoForm({ abierto, empleado, sucursal, onCerrar, onGuardado }) {
   const [tocado, setTocado] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState(null)
+  const [cargos, setCargos] = useState([])
+
+  // Trae la lista de cargos (cocinero, cajero, etc.) cuando se abre el formulario
+  useEffect(() => {
+    if (!abierto) return
+    getCargos()
+      .then(setCargos)
+      .catch(setError)
+  }, [abierto])
 
   useEffect(() => {
     if (!abierto) return
@@ -124,6 +134,18 @@ function EmpleadoForm({ abierto, empleado, sucursal, onCerrar, onGuardado }) {
             <Label for="emp-ingreso">Fecha de contratación</Label>
             <Input id="emp-ingreso" name="fecha_contratacion" type="date" value={form.fecha_contratacion} onChange={cambiar} invalid={invalido('fecha_contratacion')} />
             <FormFeedback>{errores.fecha_contratacion}</FormFeedback>
+          </Col>
+          <Col sm="6">
+            <Label for="emp-cargo">Tipo de empleado</Label>
+            <Input id="emp-cargo" name="id_cargo" type="select" value={form.id_cargo} onChange={cambiar} invalid={invalido('id_cargo')}>
+              <option value="">Selecciona un cargo...</option>
+              {cargos.map((c) => (
+                <option key={c.id_cargo} value={c.id_cargo}>
+                  {c.nombre}
+                </option>
+              ))}
+            </Input>
+            <FormFeedback>{errores.id_cargo}</FormFeedback>
           </Col>
         </Row>
         {!empleado && sucursal && <p className="text-secondary small mt-3 mb-0">Se agregará a la sucursal {sucursal}.</p>}

@@ -78,6 +78,7 @@ function Empleados() {
         </div>
       )
     },
+    { titulo: 'Cargo', render: (e) => e.cargo || '—' },
     { titulo: 'Teléfono', render: (e) => e.telefono || '—' },
     { titulo: 'Salario mensual', alinear: 'end', render: (e) => <span className="monto">{dinero(e.salario_base)}</span> },
     { titulo: 'Contratación', render: (e) => (e.fecha_contratacion ? fecha(`${e.fecha_contratacion}T12:00:00`) : '—') },
