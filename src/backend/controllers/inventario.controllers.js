@@ -97,10 +97,10 @@ const obtenerInventarioGeneral = async (req, res) => {
 const obtenerKardexPorSucursal = async (req, res) => {
     try {
         const { idSucursal } = req.params;
-        const pool = await getConnection();
+        const pool = await poolPromise;
 
         const result = await pool.request()
-            .input("idSucursal", mssql.Int, idSucursal)
+            .input("idSucursal", sql.Int, idSucursal)
             .query(`
                 SELECT 
                     m.*,
