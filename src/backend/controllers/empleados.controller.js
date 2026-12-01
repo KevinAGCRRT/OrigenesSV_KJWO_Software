@@ -114,7 +114,8 @@ const CAMPOS_EMPLEADO = [
     "correo",
     "telefono",
     "fecha_contratacion",
-    "salario_base"
+    "salario_base",
+    "id_cargo"
 ];
 
 const validarDatosEmpleado = (datos, esActualizacion = false) => {
@@ -155,6 +156,10 @@ const validarDatosEmpleado = (datos, esActualizacion = false) => {
         return "El salario base debe ser un número mayor a cero, con máximo dos decimales.";
     }
 
+    if (!esIdValido(String(datos.id_cargo ?? ""))) {
+        return "Selecciona el tipo de empleado (cargo).";
+    }
+
     return null;
 };
 
@@ -170,18 +175,21 @@ const listarEmpleados = async (req, res, next) => {
             .input("id_sucursal", sql.Int, req.user.id_sucursal)
             .query(`
                 SELECT
-                    id_empleado,
-                    nombre,
-                    apellido,
-                    correo,
-                    telefono,
-                    id_sucursal,
-                    fecha_contratacion,
-                    salario_base,
-                    activo
-                FROM dbo.empleados
-                WHERE id_sucursal = @id_sucursal
-                ORDER BY id_empleado DESC;
+                    e.id_empleado,
+                    e.nombre,
+                    e.apellido,
+                    e.correo,
+                    e.telefono,
+                    e.id_sucursal,
+                    e.fecha_contratacion,
+                    e.salario_base,
+                    e.activo,
+                    e.id_cargo,
+                    c.nombre AS cargo
+                FROM dbo.empleados e
+                LEFT JOIN dbo.cargos c ON c.id_cargo = e.id_cargo
+                WHERE e.id_sucursal = @id_sucursal
+                ORDER BY e.id_empleado DESC;
             `);
 
         return res.status(200).json(resultado.recordset);
@@ -212,18 +220,21 @@ const consultarEmpleado = async (req, res, next) => {
             .input("id_sucursal", sql.Int, req.user.id_sucursal)
             .query(`
                 SELECT
-                    id_empleado,
-                    nombre,
-                    apellido,
-                    correo,
-                    telefono,
-                    id_sucursal,
-                    fecha_contratacion,
-                    salario_base,
-                    activo
-                FROM dbo.empleados
-                WHERE id_empleado = @id_empleado
-                  AND id_sucursal = @id_sucursal;
+                    e.id_empleado,
+                    e.nombre,
+                    e.apellido,
+                    e.correo,
+                    e.telefono,
+                    e.id_sucursal,
+                    e.fecha_contratacion,
+                    e.salario_base,
+                    e.activo,
+                    e.id_cargo,
+                    c.nombre AS cargo
+                FROM dbo.empleados e
+                LEFT JOIN dbo.cargos c ON c.id_cargo = e.id_cargo
+                WHERE e.id_empleado = @id_empleado
+                  AND e.id_sucursal = @id_sucursal;
             `);
 
         if (resultado.recordset.length === 0) {
@@ -262,6 +273,7 @@ const crearEmpleado = async (req, res, next) => {
 
         const fechaContratacion = req.body.fecha_contratacion;
         const salarioBase = Number(req.body.salario_base);
+        const idCargo = Number(req.body.id_cargo);
 
         const pool = await poolPromise;
 
@@ -271,7 +283,8 @@ const crearEmpleado = async (req, res, next) => {
             .input("correo", sql.VarChar(100), correo)
             .input("telefono", sql.VarChar(15), telefono)
             .input("id_sucursal", sql.Int, req.user.id_sucursal)
-            .input("salario_base", sql.Decimal(10, 2), salarioBase);
+            .input("salario_base", sql.Decimal(10, 2), salarioBase)
+            .input("id_cargo", sql.Int, idCargo);
 
         let consultaFecha;
 
@@ -290,7 +303,8 @@ const crearEmpleado = async (req, res, next) => {
                     telefono,
                     id_sucursal,
                     fecha_contratacion,
-                    salario_base
+                    salario_base,
+                    id_cargo
                 )
                 OUTPUT
                     INSERTED.id_empleado,
@@ -301,7 +315,8 @@ const crearEmpleado = async (req, res, next) => {
                     INSERTED.id_sucursal,
                     INSERTED.fecha_contratacion,
                     INSERTED.salario_base,
-                    INSERTED.activo
+                    INSERTED.activo,
+                    INSERTED.id_cargo
                 VALUES (
                     @nombre,
                     @apellido,
@@ -309,7 +324,8 @@ const crearEmpleado = async (req, res, next) => {
                     @telefono,
                     @id_sucursal,
                     @fecha_contratacion,
-                    @salario_base
+                    @salario_base,
+                    @id_cargo
                 );
             `;
         } else {
@@ -320,7 +336,8 @@ const crearEmpleado = async (req, res, next) => {
                     correo,
                     telefono,
                     id_sucursal,
-                    salario_base
+                    salario_base,
+                    id_cargo
                 )
                 OUTPUT
                     INSERTED.id_empleado,
@@ -331,14 +348,16 @@ const crearEmpleado = async (req, res, next) => {
                     INSERTED.id_sucursal,
                     INSERTED.fecha_contratacion,
                     INSERTED.salario_base,
-                    INSERTED.activo
+                    INSERTED.activo,
+                    INSERTED.id_cargo
                 VALUES (
                     @nombre,
                     @apellido,
                     @correo,
                     @telefono,
                     @id_sucursal,
-                    @salario_base
+                    @salario_base,
+                    @id_cargo
                 );
             `;
         }
@@ -354,6 +373,12 @@ const crearEmpleado = async (req, res, next) => {
         if (error.number === 2627 || error.number === 2601) {
             return res.status(409).json({
                 mensaje: "Ya existe un empleado registrado con ese correo."
+            });
+        }
+
+        if (error.number === 547) {
+            return res.status(400).json({
+                mensaje: "El tipo de empleado seleccionado no existe."
             });
         }
 
@@ -393,6 +418,7 @@ const actualizarEmpleado = async (req, res, next) => {
             ? req.body.telefono.trim()
             : null;
         const salarioBase = Number(req.body.salario_base);
+        const idCargo = Number(req.body.id_cargo);
 
         const pool = await poolPromise;
 
@@ -404,6 +430,7 @@ const actualizarEmpleado = async (req, res, next) => {
             .input("correo", sql.VarChar(100), correo)
             .input("telefono", sql.VarChar(15), telefono)
             .input("salario_base", sql.Decimal(10, 2), salarioBase)
+            .input("id_cargo", sql.Int, idCargo)
             .input(
                 "fecha_contratacion",
                 sql.Date,
@@ -417,7 +444,8 @@ const actualizarEmpleado = async (req, res, next) => {
                     correo = @correo,
                     telefono = @telefono,
                     fecha_contratacion = @fecha_contratacion,
-                    salario_base = @salario_base
+                    salario_base = @salario_base,
+                    id_cargo = @id_cargo
                 OUTPUT
                     INSERTED.id_empleado,
                     INSERTED.nombre,
@@ -427,7 +455,8 @@ const actualizarEmpleado = async (req, res, next) => {
                     INSERTED.id_sucursal,
                     INSERTED.fecha_contratacion,
                     INSERTED.salario_base,
-                    INSERTED.activo
+                    INSERTED.activo,
+                    INSERTED.id_cargo
                 WHERE id_empleado = @id_empleado
                   AND id_sucursal = @id_sucursal
                   AND activo = 1;
@@ -448,6 +477,12 @@ const actualizarEmpleado = async (req, res, next) => {
         if (error.number === 2627 || error.number === 2601) {
             return res.status(409).json({
                 mensaje: "Ya existe un empleado registrado con ese correo."
+            });
+        }
+
+        if (error.number === 547) {
+            return res.status(400).json({
+                mensaje: "El tipo de empleado seleccionado no existe."
             });
         }
 
