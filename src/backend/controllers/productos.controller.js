@@ -1,4 +1,4 @@
-const { sql, poolPromise } = require('../config/coneccionSQLserver');
+const { sql, sql: mssql, poolPromise, getConnection } = require('../config/coneccionSQLserver');
 
 const obtenerMenuConRecetas = async (req, res) => {
     try {
