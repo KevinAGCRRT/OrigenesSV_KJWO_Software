@@ -186,8 +186,6 @@ GO
 --      cajero     Cajero2026!     cajero
 --      barista    Barista2026!    barista
 --
---    Son credenciales de desarrollo: cámbienlas antes de cualquier despliegue.
---    Se puede re-ejecutar: no duplica empleados ni usuarios.
 -- ============================================================================
 DECLARE @id_sucursal INT = (
     SELECT TOP 1 id_sucursal
