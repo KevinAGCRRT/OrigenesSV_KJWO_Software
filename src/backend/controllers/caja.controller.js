@@ -843,6 +843,185 @@ const cerrarCaja = async (req, res, next) => {
 };
 
 // ======================================================
+// 5. LISTAR CAJAS (HISTORIAL DE TURNOS)
+// ======================================================
+
+const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ESTADOS_CAJA = ["ABIERTA", "CERRADA"];
+
+// Tope de turnos por consulta, para no traer años de historial de golpe.
+const MAX_TURNOS_HISTORIAL = 500;
+
+const fechaValida = (texto) => {
+    if (typeof texto !== "string" || !FECHA_ISO.test(texto)) {
+        return false;
+    }
+
+    // Rechaza fechas inexistentes como 2026-02-31.
+    const fecha = new Date(`${texto}T00:00:00Z`);
+
+    return (
+        !Number.isNaN(fecha.getTime()) &&
+        fecha.toISOString().slice(0, 10) === texto
+    );
+};
+
+// GET /api/cajas?desde=YYYY-MM-DD&hasta=YYYY-MM-DD&estado=ABIERTA|CERRADA&id_sucursal=1
+// Cajero: solo sus turnos de su sucursal.
+// Gerente: turnos de todas las sucursales; puede filtrar por id_sucursal.
+// Cada turno trae sus movimientos y arqueos, como GET /api/cajas/:id,
+// porque el historial cuenta las ventas y muestra el arqueo con esos datos.
+const listarCajas = async (req, res, next) => {
+    try {
+        const { desde, hasta } = req.query;
+
+        if (desde !== undefined && !fechaValida(desde)) {
+            return res.status(400).json({
+                mensaje: "La fecha 'desde' debe tener el formato YYYY-MM-DD."
+            });
+        }
+
+        if (hasta !== undefined && !fechaValida(hasta)) {
+            return res.status(400).json({
+                mensaje: "La fecha 'hasta' debe tener el formato YYYY-MM-DD."
+            });
+        }
+
+        if (desde && hasta && desde > hasta) {
+            return res.status(400).json({
+                mensaje: "La fecha 'desde' no puede ser posterior a 'hasta'."
+            });
+        }
+
+        let estado = null;
+
+        if (req.query.estado !== undefined && req.query.estado !== "") {
+            estado = normalizarTexto(req.query.estado);
+
+            if (!ESTADOS_CAJA.includes(estado)) {
+                return res.status(400).json({
+                    mensaje: "El estado debe ser ABIERTA o CERRADA."
+                });
+            }
+        }
+
+        const gerente = esGerente(req.user.rol);
+        let idSucursal = null;
+        let idEmpleado = null;
+
+        if (gerente) {
+            const filtroSucursal = req.query.id_sucursal ?? req.query.idSucursal;
+
+            if (filtroSucursal !== undefined && filtroSucursal !== "") {
+                idSucursal = Number(filtroSucursal);
+
+                if (!Number.isInteger(idSucursal) || idSucursal <= 0) {
+                    return res.status(400).json({
+                        mensaje: "La sucursal indicada no es válida."
+                    });
+                }
+            }
+        } else {
+            idSucursal = req.user.id_sucursal;
+            idEmpleado = req.user.id_empleado;
+        }
+
+        const pool = await poolPromise;
+
+        // Un solo lote: se eligen los turnos y luego se traen
+        // sus movimientos y arqueos (result.recordsets[0..2]).
+        const resultado = await pool.request()
+            .input("desde", sql.VarChar(10), desde || null)
+            .input("hasta", sql.VarChar(10), hasta || null)
+            .input("estado", sql.VarChar(10), estado)
+            .input("id_sucursal", sql.Int, idSucursal)
+            .input("id_empleado", sql.Int, idEmpleado)
+            .input("limite", sql.Int, MAX_TURNOS_HISTORIAL)
+            .query(`
+                DECLARE @desde_fecha DATE = CONVERT(DATE, @desde, 23);
+                DECLARE @hasta_fecha DATE = DATEADD(DAY, 1, CONVERT(DATE, @hasta, 23));
+                DECLARE @turnos TABLE (id_caja INT PRIMARY KEY);
+
+                INSERT INTO @turnos (id_caja)
+                SELECT TOP (@limite) c.id_caja
+                FROM dbo.cajas c
+                WHERE (@desde_fecha IS NULL OR c.fecha_apertura >= @desde_fecha)
+                  AND (@hasta_fecha IS NULL OR c.fecha_apertura < @hasta_fecha)
+                  AND (@estado IS NULL OR c.estado = @estado)
+                  AND (@id_sucursal IS NULL OR c.id_sucursal = @id_sucursal)
+                  AND (@id_empleado IS NULL OR c.id_empleado = @id_empleado)
+                ORDER BY c.fecha_apertura DESC, c.id_caja DESC;
+
+                -- Fechas como texto ISO sin "Z": el navegador las toma como hora local.
+                SELECT
+                    c.id_caja,
+                    c.id_sucursal,
+                    s.nombre AS sucursal,
+                    c.id_empleado,
+                    e.nombre + ' ' + e.apellido AS empleado,
+                    CONVERT(VARCHAR(19), c.fecha_apertura, 126) AS fecha_apertura,
+                    CONVERT(VARCHAR(19), c.fecha_cierre, 126) AS fecha_cierre,
+                    c.monto_inicial,
+                    c.monto_esperado,
+                    c.monto_declarado,
+                    c.diferencia,
+                    c.estado
+                FROM @turnos t
+                INNER JOIN dbo.cajas c ON c.id_caja = t.id_caja
+                INNER JOIN dbo.empleados e ON e.id_empleado = c.id_empleado
+                INNER JOIN dbo.sucursales s ON s.id_sucursal = c.id_sucursal
+                ORDER BY c.fecha_apertura DESC, c.id_caja DESC;
+
+                SELECT
+                    m.id_caja,
+                    m.id_movimiento,
+                    m.tipo_movimiento,
+                    m.metodo_pago,
+                    m.monto,
+                    m.descripcion,
+                    CONVERT(VARCHAR(19), m.fecha_movimiento, 126) AS fecha_movimiento
+                FROM @turnos t
+                INNER JOIN dbo.movimientos_caja m ON m.id_caja = t.id_caja
+                ORDER BY m.id_caja, m.fecha_movimiento, m.id_movimiento;
+
+                SELECT
+                    a.id_caja,
+                    a.id_arqueo,
+                    a.metodo_pago,
+                    a.monto_esperado,
+                    a.monto_declarado,
+                    a.diferencia,
+                    CONVERT(VARCHAR(19), a.fecha_registro, 126) AS fecha_registro
+                FROM @turnos t
+                INNER JOIN dbo.arqueos_caja a ON a.id_caja = t.id_caja
+                ORDER BY a.id_caja, a.metodo_pago;
+            `);
+
+        const [cajas, movimientos, arqueos] = resultado.recordsets;
+
+        const porCaja = new Map(
+            cajas.map((caja) => [
+                caja.id_caja,
+                { ...caja, movimientos: [], arqueos: [] }
+            ])
+        );
+
+        for (const { id_caja, ...movimiento } of movimientos) {
+            porCaja.get(id_caja)?.movimientos.push(movimiento);
+        }
+
+        for (const { id_caja, ...arqueo } of arqueos) {
+            porCaja.get(id_caja)?.arqueos.push(arqueo);
+        }
+
+        return res.status(200).json([...porCaja.values()]);
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// ======================================================
 // EXPORTACIONES
 // ======================================================
 
@@ -850,5 +1029,6 @@ module.exports = {
     abrirCaja,
     registrarMovimiento,
     consultarCaja,
-    cerrarCaja
+    cerrarCaja,
+    listarCajas
 };
