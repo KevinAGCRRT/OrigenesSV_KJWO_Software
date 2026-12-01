@@ -20,9 +20,7 @@ router.get("/", autorizarRoles("gerente", "cajero"), obtenerMenuConRecetas);
 
 // Creación de productos
 router.post("/", autorizarRoles("gerente"), crearProductoConReceta);
-
-router.put("/:id", actualizarProducto);
-
-router.patch("/:id/estado", cambiarEstadoProducto);
+router.put("/:id", autorizarRoles("gerente"), actualizarProducto);
+ router.patch("/:id/estado", autorizarRoles("gerente"), cambiarEstadoProducto);
 
 module.exports = router;

@@ -1,4 +1,4 @@
-const { getConnection, sql } = require("../config/coneccionSQLserver.js");
+const { getConnection, sql, sql: mssql } = require("../config/coneccionSQLserver.js");
 
 // GET /api/insumos
 const obtenerInsumos = async (req, res) => {
@@ -63,7 +63,7 @@ const crearInsumo = async (req, res) => {
             .input("unidad_medida", sql.VarChar(15), unidad_medida)
             .input("es_reventa", sql.Bit, es_reventa ? 1 : 0)
             .input("stock_minimo", sql.Decimal(10, 2), stock_minimo || 0)
-            .input("precio_unitario", sql.Decimal(10, 2), precio_unitario)
+            .input("precio_unitario", sql.Decimal(10, 4), precio_unitario)
             .query(`
                 INSERT INTO insumos (
                     nombre,
@@ -137,7 +137,7 @@ const actualizarInsumo = async (req, res) => {
             .input("unidad_medida", mssql.VarChar(15), unidad_medida)
             .input("es_reventa", mssql.Bit, es_reventa ? 1 : 0)
             .input("stock_minimo", mssql.Decimal(10, 2), stock_minimo || 0)
-            .input("precio_unitario", mssql.Decimal(10, 2), precio_unitario)
+            .input("precio_unitario", mssql.Decimal(10, 4), precio_unitario)
             .query(`
                 UPDATE insumos
                 SET nombre = @nombre,

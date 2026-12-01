@@ -3,7 +3,8 @@ const { Router } = require("express");
 
 const {
     obtenerInsumos,
-    crearInsumo
+    crearInsumo,
+    actualizarInsumo
 } = require("../controllers/insumos.controller");
 
 const { verificarToken } = require("../middlewares/auth.middleware");
@@ -16,5 +17,6 @@ router.use(autorizarRoles("gerente"));
 
 router.get("/", obtenerInsumos);
 router.post("/", crearInsumo);
+outer.put("/:id", autorizarRoles("gerente"), actualizarInsumo);
 
 module.exports = router;
