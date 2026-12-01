@@ -1,4 +1,4 @@
-const { getConnection, sql } = require("../config/coneccionSQLserver.js");
+const { getConnection, sql, sql: mssql } = require("../config/coneccionSQLserver.js");
 
 // GET /api/insumos
 const obtenerInsumos = async (req, res) => {
