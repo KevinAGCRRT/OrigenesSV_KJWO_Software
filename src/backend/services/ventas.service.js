@@ -451,19 +451,15 @@ async function consultarVentas(scope) {
     .input("sucursal", sql.Int, scope.id_sucursal)
     .query(`
       SELECT
-        id_venta,
-        id_sucursal,
-        tipo_documento,
-        correlativo,
-        subtotal,
-        iva,
-        total,
-        estado,
-        fecha,
-        inventario_reintegrado
-      FROM dbo.ventas
-      WHERE id_sucursal = @sucursal
-      ORDER BY fecha DESC, id_venta DESC;
+    v.id_venta, v.id_sucursal, v.tipo_documento, v.correlativo, v.subtotal,
+    v.iva, v.total, v.estado, v.fecha, v.inventario_reintegrado,m.metodo_pago
+FROM dbo.ventas v
+LEFT JOIN dbo.movimientos_caja m
+    ON m.referencia_tipo = 'VENTA'
+    AND m.referencia_id = v.id_venta
+    AND m.tipo_movimiento = 'INGRESO'
+WHERE v.id_sucursal = @sucursal
+ORDER BY v.fecha DESC, v.id_venta DESC;
     `);
 
   return resultado.recordset;
