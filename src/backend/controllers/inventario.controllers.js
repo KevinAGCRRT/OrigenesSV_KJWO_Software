@@ -97,10 +97,12 @@ const obtenerInventarioGeneral = async (req, res) => {
 const obtenerKardexPorSucursal = async (req, res) => {
     try {
         const { idSucursal } = req.params;
-        const pool = await getConnection();
+        const idInsumo = Number.parseInt(req.query.id_insumo, 10) || null;
+        const pool = await poolPromise;
 
         const result = await pool.request()
-            .input("idSucursal", mssql.Int, idSucursal)
+            .input("idSucursal", sql.Int, idSucursal)
+            .input("idInsumo", sql.Int, idInsumo)
             .query(`
                 SELECT 
                     m.*,
@@ -109,6 +111,7 @@ const obtenerKardexPorSucursal = async (req, res) => {
                 FROM movimientos_inventario m
                 INNER JOIN insumos i ON m.id_insumo = i.id_insumo
                 WHERE m.id_sucursal = @idSucursal
+                  AND (@idInsumo IS NULL OR m.id_insumo = @idInsumo)
                 ORDER BY m.id_movimiento DESC
             `);
 

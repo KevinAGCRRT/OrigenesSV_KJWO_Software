@@ -16,9 +16,15 @@ export function normalizarEmpleado(e) {
     telefono: e.telefono || '',
     sucursal_id: e.id_sucursal,
     salario_base: e.salario_base == null ? null : Number(e.salario_base),
+    id_cargo: e.id_cargo == null ? '' : String(e.id_cargo),
+    cargo: e.cargo || '',
     fecha_contratacion: e.fecha_contratacion ? String(e.fecha_contratacion).slice(0, 10) : '',
     activo: Boolean(e.activo)
   }
+}
+
+export function getCargos() {
+  return client.get('/empleados/cargos')
 }
 
 export async function getEmpleados() {
@@ -33,7 +39,8 @@ function cuerpoEmpleado(form) {
     correo: form.correo.trim(),
     telefono: form.telefono.trim(),
     fecha_contratacion: form.fecha_contratacion,
-    salario_base: Number(form.salario_base)
+    salario_base: Number(form.salario_base),
+    id_cargo: Number(form.id_cargo)
   }
 }
 
