@@ -24,6 +24,7 @@ CREATE TABLE insumos (
     es_reventa BIT NOT NULL DEFAULT 0,
     stock_minimo DECIMAL(10, 2) NOT NULL DEFAULT 0,
     precio_unitario DECIMAL(10, 2) NOT NULL,
+    activo BIT NOT NULL DEFAULT 1,
     CONSTRAINT ck_insumo_stock_min CHECK (stock_minimo >= 0),
     CONSTRAINT ck_insumo_precio CHECK (precio_unitario > 0)
 );
