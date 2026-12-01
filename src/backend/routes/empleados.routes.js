@@ -9,7 +9,8 @@ const {
     consultarEmpleado,
     crearEmpleado,
     actualizarEmpleado,
-    desactivarEmpleado
+    desactivarEmpleado,
+    listarCargos
 } = require("../controllers/empleados.controller");
 
 // Todas las rutas de empleados requieren autenticación.
@@ -20,6 +21,7 @@ router.use(autorizarRoles("gerente"));
 
 // CRUD de empleados
 router.get("/", listarEmpleados);
+router.get("/cargos", listarCargos); // va antes de "/:id"
 router.get("/:id", consultarEmpleado);
 router.post("/", crearEmpleado);
 router.put("/:id", actualizarEmpleado);

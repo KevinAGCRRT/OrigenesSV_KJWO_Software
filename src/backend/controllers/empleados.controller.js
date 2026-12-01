@@ -592,6 +592,28 @@ const desactivarEmpleado = async (req, res, next) => {
 };
 
 // ======================================================
+// 6. LISTAR CARGOS (TIPOS DE EMPLEADO)
+// ======================================================
+
+const listarCargos = async (req, res, next) => {
+    try {
+        const pool = await poolPromise;
+
+        const resultado = await pool.request().query(`
+            SELECT id_cargo, nombre
+            FROM dbo.cargos
+            WHERE activo = 1
+            ORDER BY nombre ASC;
+        `);
+
+        return res.status(200).json(resultado.recordset);
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// ======================================================
 // EXPORTACIONES
 // ======================================================
 
@@ -600,5 +622,6 @@ module.exports = {
     consultarEmpleado,
     crearEmpleado,
     actualizarEmpleado,
-    desactivarEmpleado
+    desactivarEmpleado,
+    listarCargos
 };
