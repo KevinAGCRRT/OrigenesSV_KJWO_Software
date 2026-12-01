@@ -195,7 +195,7 @@ OrigenesSV_KJWO_Software/
 │       ├── package.json
 │       └── ...
 │
-├── [scripts de base de datos]
+├
 │
 ├── README.md
 └── .gitignore
