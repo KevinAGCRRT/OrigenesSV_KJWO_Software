@@ -1,0 +1,237 @@
+
+.dato-secundario {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+}
+
+.monto {
+  font-family: var(--fuente-recibo);
+  font-variant-numeric: tabular-nums;
+}
+
+.aviso-minimo {
+  color: #8a5a10 !important;
+}
+
+/* ---------- Planilla ---------- */
+.planilla .tabs-segmento {
+  max-width: 340px;
+}
+
+.planilla-vacia {
+  background: var(--papel);
+  border: 1px dashed var(--linea);
+  border-radius: 8px;
+  padding: 2rem;
+  max-width: 560px;
+}
+
+.planilla-periodo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0;
+}
+
+.planilla-periodo span {
+  display: block;
+  font-family: var(--fuente-texto);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--tinta-suave);
+  margin-top: 0.15rem;
+}
+
+.planilla-tabla tfoot td {
+  font-weight: 600;
+  background: #f6f8f7;
+  border-top: 2px solid var(--tinta);
+  padding: 0.75rem 1rem;
+}
+
+.como-se-calcula {
+  margin-top: 1.5rem;
+  max-width: 760px;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 0.9rem 1.25rem;
+}
+
+.como-se-calcula summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.como-se-calcula ol {
+  margin: 0.9rem 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+.como-se-calcula li {
+  margin-bottom: 0.3rem;
+}
+
+.tabla-renta {
+  width: 100%;
+  font-size: 0.88rem;
+  margin-bottom: 0.75rem;
+}
+
+.tabla-renta th {
+  color: var(--tinta-suave);
+  font-weight: 600;
+  border-bottom: 1px solid var(--linea);
+  padding: 0.35rem 0.5rem 0.35rem 0;
+}
+
+.tabla-renta td {
+  padding: 0.4rem 0.5rem 0.4rem 0;
+  border-bottom: 1px dotted var(--linea);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Boleta de pago ---------- */
+.boleta {
+  max-width: 680px;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 2rem;
+}
+
+.boleta p {
+  margin: 0;
+}
+
+.boleta-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--tinta);
+}
+
+.boleta-periodo {
+  font-weight: 600;
+}
+
+.boleta-empleado {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.boleta-empleado span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+}
+
+.boleta-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  padding: 1.25rem 0;
+}
+
+.boleta-columnas h2 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+  margin-bottom: 0.5rem;
+}
+
+.boleta-columnas dl {
+  margin: 0;
+}
+
+.boleta-columnas dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px dotted var(--linea);
+}
+
+.boleta-columnas dt {
+  font-weight: 400;
+}
+
+.boleta-columnas dd {
+  margin: 0;
+  font-family: var(--fuente-recibo);
+}
+
+.boleta-subtotal {
+  font-weight: 600;
+}
+
+.boleta-liquido {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1rem 1.25rem;
+  background: var(--anil-suave);
+  border-radius: 6px;
+}
+
+.boleta-liquido strong {
+  font-family: var(--fuente-recibo);
+  font-size: 1.6rem;
+  color: var(--anil-oscuro);
+}
+
+.boleta-firmas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3rem;
+  margin-top: 4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.boleta-firmas div {
+  border-top: 1px solid var(--tinta);
+  padding-top: 0.4rem;
+}
+
+@media (max-width: 700px) {
+  .boleta {
+    padding: 1.25rem;
+  }
+
+  .boleta-columnas,
+  .boleta-empleado {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media print {
+  .boleta {
+    border: 0;
+    padding: 0;
+    max-width: none;
+  }
+}
+
+.planilla-vacia-titulo {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.planilla-faltan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px dashed var(--linea);
+  background: var(--papel);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+}

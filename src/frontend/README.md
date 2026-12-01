@@ -96,6 +96,8 @@ El contrato completo de la API está en `docs/contrato-api-p5.md`.
 
 La documentación de menú, recetas, inventario y compras (P6), con capturas, está en `docs/p6-inventario-compras.md`.
 
+La documentación de caja, planilla y dashboard (P7) está en `docs/contrato-api-p7.md`.
+
 ## Componentes animados
 
 Tomamos las ideas de componentes publicados en [21st.dev](https://21st.dev/community/components). Allá están hechos con Tailwind, shadcn y framer-motion; aquí los reescribimos solo con hooks de React y CSS, sin librerías nuevas.

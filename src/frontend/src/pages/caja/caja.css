@@ -1,0 +1,329 @@
+
+.caja .pagina-encabezado .tabs-segmento {
+  min-width: 240px;
+  background: #dfe6e2;
+}
+
+.caja-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 560px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.caja-tarjeta {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: 560px;
+}
+
+.caja-resultado {
+  max-width: 640px;
+}
+
+.caja-subtitulo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.caja-ayuda {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.caja-monto {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--papel);
+  padding-left: 0.75rem;
+}
+
+.caja-monto:focus-within {
+  border-color: var(--anil);
+  box-shadow: 0 0 0 0.2rem rgba(43, 58, 143, 0.18);
+}
+
+.caja-monto span {
+  font-family: var(--fuente-recibo);
+  color: var(--tinta-suave);
+}
+
+.caja-monto .form-control {
+  border: 0;
+  box-shadow: none;
+  font-family: var(--fuente-recibo);
+  font-size: 1.15rem;
+}
+
+.caja-datos {
+  margin: 1rem 0 0;
+}
+
+.caja-datos div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dotted var(--linea);
+}
+
+.caja-datos dt {
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.caja-datos dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- Contador de billetes y monedas ---------- */
+.contador {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1rem;
+  padding: 0.75rem;
+  background: #f8faf9;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+}
+
+.contador-fila {
+  display: grid;
+  grid-template-columns: 2.5rem auto 4.5rem 1fr;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.contador-denominacion {
+  font-family: var(--fuente-recibo);
+  font-weight: 600;
+}
+
+.contador-subtotal {
+  font-family: var(--fuente-recibo);
+  text-align: right;
+  color: var(--tinta-suave);
+  font-size: 0.85rem;
+}
+
+/* ---------- Resultado del arqueo ---------- */
+.arqueo-veredicto {
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border-left: 4px solid;
+}
+
+.arqueo-cuadrado {
+  background: #e9f4ee;
+  border-color: var(--ok);
+}
+
+.arqueo-sobrante {
+  background: #fdf5e3;
+  border-color: #b7791f;
+}
+
+.arqueo-faltante {
+  background: #fbeaec;
+  border-color: var(--cereza);
+}
+
+.arqueo-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.arqueo-meta {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+  margin: 0;
+}
+
+.arqueo-tabla {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.arqueo-tabla th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.arqueo-tabla td {
+  padding: 0.55rem 0;
+  border-bottom: 1px dotted var(--linea);
+}
+
+.arqueo-tabla td:not(:first-child) {
+  font-family: var(--fuente-recibo);
+}
+
+.arqueo-tabla tfoot td {
+  font-weight: 600;
+  border-top: 2px solid var(--tinta);
+  border-bottom: 0;
+}
+
+.arqueo-observaciones {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.diferencia.negativa {
+  color: var(--cereza);
+}
+
+.diferencia.positiva {
+  color: #8a5a10;
+}
+
+.enlace-tabla {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--anil);
+  font-family: var(--fuente-recibo);
+  font-weight: 600;
+}
+
+.enlace-tabla:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .caja-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contador {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .caja .pagina-encabezado {
+    display: none;
+  }
+
+  .caja-tarjeta {
+    border: 0;
+    padding: 0;
+  }
+}
+
+/* ---------- Movimientos del turno ---------- */
+.caja-aviso {
+  max-width: 560px;
+}
+
+.movimientos {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--linea);
+}
+
+.movimientos-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.movimientos-encabezado h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.movimiento-form {
+  background: #f8faf9;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.movimiento-form .tabs-segmento {
+  margin-bottom: 0.6rem;
+}
+
+.movimiento-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.movimientos-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.movimientos-lista:focus-visible {
+  outline: 2px solid var(--anil);
+  outline-offset: 2px;
+}
+
+.movimientos-lista li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-bottom: 1px dotted var(--linea);
+  font-size: 0.88rem;
+}
+
+.movimiento-hora {
+  font-family: var(--fuente-recibo);
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+}
+
+.movimiento-texto small {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+}
+
+.movimiento-monto {
+  font-family: var(--fuente-recibo);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.movimiento-monto.egreso {
+  color: var(--cereza);
+}
+
+.movimiento-monto.ingreso {
+  color: var(--ok);
+}
+
+.historial-vacio {
+  background: var(--papel);
+  border: 1px dashed var(--linea);
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: 620px;
+}
